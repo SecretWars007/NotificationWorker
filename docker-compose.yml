@@ -1,0 +1,33 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres_notifications
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"] # usuario fijo para evitar problemas
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s # tiempo de gracia antes de empezar a chequear
+
+  worker:
+    build: .
+    container_name: worker_notifications
+    env_file: .env
+    depends_on:
+      - postgres  # solo espera a que el contenedor exista; Node se encarga de esperar DB lista
+    restart: unless-stopped
+    ports:
+      - "4000:4000" # para /health y Swagger
+
+volumes:
+  postgres_data:

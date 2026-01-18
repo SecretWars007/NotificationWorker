@@ -1,0 +1,18 @@
+# Node modules locales
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Configuración de editor
+.vscode/
+.idea/
+
+# Archivos de desarrollo y tests
+*.test.js
+*.spec.js
+coverage/
+.env
